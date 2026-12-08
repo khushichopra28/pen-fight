@@ -87,12 +87,15 @@ h3 { font: 600 11px/1 var(--cond); letter-spacing: 0.14em; text-transform: upper
 .logo { font: 600 clamp(38px, 5.4vw, 62px)/0.98 var(--display); letter-spacing: -0.03em; color: var(--paper); text-shadow: 0 6px 28px rgba(0, 0, 0, 0.48); margin: 2px 0; }
 .lede { margin: 0; color: #b6bac4; font-size: 14.5px; line-height: 1.5; max-width: 28ch; }
 .menu { display: grid; gap: 8px; margin-top: 6px; }
-.who { position: absolute; right: calc(var(--safe-r) + 18px); top: calc(var(--safe-t) + 18px); display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--radius); background: rgba(12, 13, 17, 0.72); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.who .field { width: 164px; gap: 3px; }
-.who .field span { font-size: 10px; letter-spacing: 0.12em; }
-.who .field input { height: 28px; padding: 0 8px; font-size: 13px; border-radius: 5px; }
-.avatar-btn { width: 38px; height: 38px; padding: 0; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.18); background: transparent; flex: 0 0 auto; transition: border-color 0.15s ease; }
-.avatar-btn:hover { border-color: rgba(255, 255, 255, 0.5); }
+.who { position: absolute; right: calc(var(--safe-r) + 20px); top: calc(var(--safe-t) + 20px); display: flex; align-items: stretch; gap: 16px; padding: 14px 16px; border-radius: 10px; background: rgba(12, 13, 17, 0.78); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.who-char { display: grid; gap: 7px; justify-items: center; }
+.who-label { font: 500 11px/1 var(--cond); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.who-sep { width: 1px; background: var(--line); align-self: stretch; }
+.who .field { width: 224px; gap: 7px; align-content: start; }
+.who .field span { font-size: 11px; letter-spacing: 0.1em; }
+.who .field input { height: 44px; padding: 0 12px; font-size: 15px; border-radius: 7px; }
+.avatar-btn { width: 64px; height: 64px; padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; flex: 0 0 auto; transition: border-color 0.15s ease, transform 0.15s ease; position: relative; }
+.avatar-btn:hover { border-color: rgba(255, 255, 255, 0.55); transform: translateY(-1px); }
 .avatar-btn svg, .av svg { width: 100%; height: 100%; display: block; }
 
 /* ---------- panels ---------- */
@@ -264,8 +267,9 @@ h3 { font: 600 11px/1 var(--cond); letter-spacing: 0.14em; text-transform: upper
   .logo { font-size: clamp(34px, 11vw, 50px); }
   .lede { font-size: 13.5px; }
   .btn { min-height: 44px; font-size: 14px; }
-  .who { left: calc(var(--safe-l) + 16px); right: calc(var(--safe-r) + 16px); }
+  .who { left: calc(var(--safe-l) + 16px); right: calc(var(--safe-r) + 16px); padding: 11px 12px; gap: 12px; }
   .who .field { flex: 1; width: auto; }
+  .avatar-btn { width: 54px; height: 54px; }
   .panel { padding: 18px 16px; gap: 14px; }
   .cards { grid-template-columns: 1fr; }
   .cards.two { grid-template-columns: 1fr 1fr; }
