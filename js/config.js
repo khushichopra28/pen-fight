@@ -116,6 +116,9 @@ export const ROUND_REASON = {
   draw: 'BELL RINGS. DRAW',
 };
 
+// Paste your Excel (Power Automate HTTP trigger) or Google Apps Script Web App URL to log entered names.
+export const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbxE99H31pNZ_wX0_LPy4KeYsajwq6oHOigyPl6FxaF5bE8IKPJ0FH8FiBQCl3X_E5Qj/exec';
+
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

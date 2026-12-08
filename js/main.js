@@ -1,5 +1,5 @@
 // App controller: screens, input, sessions (vs computer / host / guest) and the frame loop.
-import { PENS, penById, LEVELS, MODES, DESKS, CLASSMATES, QUICK_CHAT, ROUND_REASON, pick, clamp } from './config.js';
+import { PENS, penById, LEVELS, MODES, DESKS, CLASSMATES, QUICK_CHAT, ROUND_REASON, SHEET_WEBHOOK_URL, pick, clamp } from './config.js';
 import { Scene3D } from './scene.js';
 import { Match } from './match.js';
 import { RemoteMatch } from './remote.js';
@@ -60,9 +60,47 @@ function menuPens() {
   scene.applyLayout([], [], 'menu');
 }
 
+let lastSyncedName = '';
+let nameSyncTimer = 0;
+function syncNameToSheet(name) {
+  clearTimeout(nameSyncTimer);
+  const clean = cleanName(name);
+  if (!SHEET_WEBHOOK_URL || !clean || clean === lastSyncedName) return;
+  lastSyncedName = clean;
+  const payload = JSON.stringify({ name: clean });
+  if (SHEET_WEBHOOK_URL.includes('script.google.com')) {
+    fetch(SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: payload,
+    }).catch(() => {});
+    return;
+  }
+  fetch(SHEET_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: payload,
+  }).catch(() => {
+    fetch(SHEET_WEBHOOK_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: payload }).catch(() => {});
+  });
+}
+
+function scheduleNameSync(name) {
+  clearTimeout(nameSyncTimer);
+  const clean = cleanName(name);
+  if (!clean || clean.length < 2 || clean === lastSyncedName) return;
+  nameSyncTimer = setTimeout(() => syncNameToSheet(clean), 900);
+}
+
 function requireName(input) {
   S.name = cleanName(S.name);
-  if (S.name) return true;
+  if (S.name) {
+    syncNameToSheet(S.name);
+    return true;
+  }
   const el = input || $('#name');
   el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
   el.focus();
@@ -77,7 +115,10 @@ function syncName(v, from) {
 }
 $$('input[data-name]').forEach((i) => {
   i.value = S.name;
-  i.addEventListener('input', () => { i.classList.remove('bad'); syncName(i.value, i); });
+  i.addEventListener('input', () => { i.classList.remove('bad'); syncName(i.value, i); scheduleNameSync(i.value); });
+  i.addEventListener('change', () => syncNameToSheet(i.value));
+  i.addEventListener('blur', () => syncNameToSheet(i.value));
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') syncNameToSheet(i.value); });
 });
 function paintAvatar() { $('#avatar-btn').innerHTML = avatarSVG(S.avatar); }
 paintAvatar();
@@ -113,6 +154,7 @@ document.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('keydown', () => sfx.unlock(), { once: true });
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => {
   sfx.unlock(); sfx.click();
+  syncNameToSheet(S.name);
   const go = b.dataset.go;
   if (go === 'home') { menuPens(); show('home'); }
   else if (go === 'setup') show('setup');
