@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0d12">
+<title>Pen Fight</title>
+<meta name="description" content="Flick your pen across the last bench. Cross your friend's pen to win. Play the computer or send a room code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Pen Fight game board"></canvas>
+<div class="vignette"></div>
+
+<main id="app">
+
+  <!-- HOME -->
+  <section id="home" class="screen active">
+    <div class="home-copy">
+      <p class="eyebrow">Last bench edition</p>
+      <h1 class="logo">Pen<br>Fight</h1>
+      <p class="lede">Flick your pen across the bench. Knock theirs off the edge to win.</p>
+      <div class="menu">
+        <button class="btn primary" data-go="setup"><span>Play vs Computer</span><b>→</b></button>
+        <button class="btn" data-go="friend"><span>Play with a Friend</span><b>→</b></button>
+        <button class="btn ghost" data-go="collection"><span>Pen Collection</span></button>
+        <button class="btn ghost" id="btn-how"><span>How to Play</span></button>
+      </div>
+    </div>
+    <div class="who">
+      <button class="avatar-btn" id="avatar-btn" aria-label="Change avatar" title="Tap to change avatar"></button>
+      <label class="field">
+        <span>Your name</span>
+        <input id="name" data-name maxlength="16" placeholder="Type your name" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+  </section>
+
+  <!-- VS COMPUTER SETUP -->
+  <section id="setup" class="screen">
+    <div class="panel">
+      <button class="back" data-go="home" aria-label="Back">‹ Back</button>
+      <h2>Play vs Computer</h2>
+      <div class="group">
+        <h3>Your classmate</h3>
+        <div class="cards" id="opt-level"></div>
+      </div>
+      <div class="group">
+        <h3>Bench rules</h3>
+        <div class="cards two" id="opt-mode"></div>
+      </div>
+      <div class="group">
+        <h3>Desk</h3>
+        <div class="cards" id="opt-desk"></div>
+      </div>
+      <div class="group">
+        <h3>Match length</h3>
+        <div class="seg" id="opt-rounds"></div>
+      </div>
+      <button class="btn primary wide" id="setup-go"><span>Pick your pen</span><b>→</b></button>
+    </div>
+  </section>
+
+  <!-- FRIEND -->
+  <section id="friend" class="screen">
+    <div class="panel">
+      <button class="back" id="friend-back" aria-label="Back">‹ Back</button>
+      <h2>Play with a Friend</h2>
+      <div class="seg tabs" id="friend-tabs">
+        <button data-tab="create" class="on">Create room</button>
+        <button data-tab="join">Join room</button>
+      </div>
+
+      <div class="tab" id="tab-create">
+        <label class="field">
+          <span>Your name</span>
+          <input id="name-friend" data-name maxlength="16" placeholder="Type your name" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="group">
+          <h3>Bench rules</h3>
+          <div class="cards two" id="opt-mode-f"></div>
+        </div>
+        <div class="group">
+          <h3>Desk</h3>
+          <div class="cards" id="opt-desk-f"></div>
+        </div>
+        <div class="group">
+          <h3>Match length</h3>
+          <div class="seg" id="opt-rounds-f"></div>
+        </div>
+        <button class="btn primary wide" id="create-go"><span>Create room</span><b>→</b></button>
+      </div>
+
+      <div class="tab hidden" id="tab-wait">
+        <p class="muted">Send this code or link to your friend</p>
+        <div class="code" id="room-code" aria-live="polite">-----</div>
+        <div class="row">
+          <button class="btn" id="copy-code"><span>Copy code</span></button>
+          <button class="btn" id="copy-link"><span>Copy invite link</span></button>
+        </div>
+        <p class="waiting"><i></i><i></i><i></i><span>Waiting for your friend to join</span></p>
+        <button class="btn ghost wide" id="cancel-room"><span>Cancel room</span></button>
+      </div>
+
+      <div class="tab hidden" id="tab-join">
+        <label class="field">
+          <span>Your name</span>
+          <input id="name-join" data-name maxlength="16" placeholder="Type your name" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Room code</span>
+          <input id="join-code" class="codein" maxlength="5" placeholder="• • • • •" autocomplete="off" spellcheck="false" autocapitalize="characters">
+        </label>
+        <p class="error" id="join-error" role="alert"></p>
+        <button class="btn primary wide" id="join-go"><span>Join room</span><b>→</b></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PEN PICKER -->
+  <section id="pick" class="screen">
+    <button class="back floating" id="pick-back" aria-label="Back">‹ Back</button>
+    <div class="pick-top">
+      <p class="eyebrow" id="pick-eyebrow">Your pen</p>
+      <h2 id="pick-name">Cello Butterflow</h2>
+      <p class="pick-specs" id="pick-specs"></p>
+      <p class="muted" id="pick-tag"></p>
+    </div>
+    <div class="pick-bottom">
+      <div class="pen-row" id="pen-row"></div>
+      <button class="btn lock wide" id="lock-in"><span>Lock in</span></button>
+      <p class="muted center" id="pick-wait" hidden></p>
+    </div>
+  </section>
+
+  <!-- VS FACE-OFF PICTURE CARD -->
+  <section id="vs" class="screen">
+    <div class="vs-top">
+      <button class="back" id="vs-back" aria-label="Back">‹ Back</button>
+      <div class="vs-head">
+        <h2 id="vs-mode">Classic Rules</h2>
+        <p class="muted" id="vs-sub">Best of 3</p>
+      </div>
+    </div>
+    <div class="vs-deck">
+      <div class="vs-cards">
+        <div class="vs-card me" id="vs-me">
+          <div class="vs-portrait" id="vs-av-me"></div>
+          <div class="vs-name" id="vs-nm-me">You</div>
+          <div class="vs-pen" id="vs-pen-me"></div>
+        </div>
+        <div class="vs-badge" aria-hidden="true">VS</div>
+        <div class="vs-card opp" id="vs-opp">
+          <div class="vs-portrait" id="vs-av-opp"></div>
+          <div class="vs-name" id="vs-nm-opp">Opponent</div>
+          <div class="vs-pen" id="vs-pen-opp"></div>
+        </div>
+      </div>
+      <div class="vs-desk"><span>Bench</span><strong id="vs-desk-name">Last Bench</strong></div>
+      <button class="btn primary vs-fight" id="vs-fight"><span>Fight</span><b>→</b></button>
+      <p class="muted center" id="vs-wait" hidden>Get ready…</p>
+    </div>
+  </section>
+
+  <!-- GAME HUD -->
+  <section id="hud" class="screen">
+    <div class="cinema-bar top" aria-hidden="true"></div>
+    <div class="cinema-bar bot" aria-hidden="true"></div>
+
+    <div class="hud-top">
+      <button class="icon-btn" id="btn-pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <div class="score" id="score">
+        <div class="side me"><span class="av" id="av-me"></span><span class="nm" id="nm-me"></span><b id="sc-me">0</b></div>
+        <div class="mid"><small id="round-label">Round 1</small><em id="mode-label">Best of 3</em></div>
+        <div class="side opp"><b id="sc-opp">0</b><span class="nm" id="nm-opp"></span><span class="av" id="av-opp"></span></div>
+      </div>
+      <button class="icon-btn" id="btn-sound" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+
+    <div class="turn" id="turn"><span id="turn-text"></span></div>
+
+    <div class="bubble me" id="bubble-me"><span class="av"></span><div><small></small><p></p></div></div>
+    <div class="bubble opp" id="bubble-opp"><span class="av"></span><div><small></small><p></p></div></div>
+
+    <div class="tag" id="tag-me"></div>
+    <div class="tag opp" id="tag-opp"></div>
+    <div class="aim-readout" id="aim-readout"><strong id="aim-pct">0%</strong><span id="aim-ang">0°</span></div>
+
+    <div class="banner" id="banner"><h2 id="banner-title"></h2><p id="banner-sub"></p></div>
+
+    <div class="hud-bottom">
+      <p class="hint" id="hint">Press on your pen, drag back, release to flick</p>
+      <div class="power" id="power"><i></i></div>
+      <div class="view-bar">
+        <button class="view-pill" id="btn-topview" aria-pressed="false">Top view</button>
+      </div>
+      <div class="emotes">
+        <div class="emote-list" id="emote-list"></div>
+        <button class="icon-btn" id="btn-emote" aria-label="Quick chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODALS -->
+  <div class="modal" id="m-pause" hidden>
+    <div class="card">
+      <h2>Paused</h2>
+      <button class="btn primary wide" id="pause-resume"><span>Resume</span></button>
+      <button class="btn wide" id="pause-restart"><span>Restart match</span></button>
+      <button class="btn ghost wide" id="pause-quit"><span>Quit to menu</span></button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-how" hidden>
+    <div class="card how">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Aim.</b> Press on your pen and drag backwards. The dotted arrow shows where it will go and how far.</li>
+        <li><b>Flick.</b> Let go. Press near the end of the pen to add spin.</li>
+        <li><b>Cross &amp; bash.</b> Hit the other pen hard to hop over it or slam it around — crossing does not end the round.</li>
+        <li><b>Knock them off.</b> Only a pen falling off the bench ends the round. Push theirs over any edge to win!</li>
+      </ol>
+      <button class="btn primary wide" id="how-close"><span>Got it</span></button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-over" hidden>
+    <div class="card over">
+      <p class="eyebrow" id="over-eyebrow">Match over</p>
+      <h2 id="over-title">You win</h2>
+      <div class="final"><span id="over-me"></span><b id="over-score">2 – 1</b><span id="over-opp"></span></div>
+      <p class="muted" id="over-stats"></p>
+      <button class="btn primary wide" id="over-rematch"><span>Rematch</span></button>
+      <button class="btn ghost wide" id="over-menu"><span>Main menu</span></button>
+      <p class="muted center" id="over-wait" hidden>Waiting for your friend…</p>
+    </div>
+  </div>
+
+  <div class="modal" id="m-left" hidden>
+    <div class="card">
+      <h2>Your friend left</h2>
+      <p class="muted">The room has closed.</p>
+      <button class="btn primary wide" id="left-bot"><span>Play the computer instead</span></button>
+      <button class="btn ghost wide" id="left-menu"><span>Main menu</span></button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
