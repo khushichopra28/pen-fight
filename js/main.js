@@ -61,44 +61,93 @@ function menuPens() {
 }
 
 let lastSyncedName = '';
+let inFlightName = '';
 let nameSyncTimer = 0;
-function syncNameToSheet(name) {
+
+async function syncNameToSheet(name, source = 'manual') {
   clearTimeout(nameSyncTimer);
   const clean = cleanName(name);
-  if (!SHEET_WEBHOOK_URL || !clean || clean === lastSyncedName) return;
-  lastSyncedName = clean;
-  const payload = JSON.stringify({ name: clean });
-  if (SHEET_WEBHOOK_URL.includes('script.google.com')) {
-    fetch(SHEET_WEBHOOK_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: payload,
-    }).catch(() => {});
+  if (!SHEET_WEBHOOK_URL) {
+    console.warn('[SheetSync] Skipped: SHEET_WEBHOOK_URL is empty');
     return;
   }
-  fetch(SHEET_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    keepalive: true,
-    body: payload,
-  }).catch(() => {
-    fetch(SHEET_WEBHOOK_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: payload }).catch(() => {});
+  if (!clean) {
+    console.log('[SheetSync] Skipped: empty name', { source });
+    return;
+  }
+  if (clean === lastSyncedName || clean === inFlightName) {
+    console.log('[SheetSync] Skipped duplicate name:', clean, { source });
+    return;
+  }
+
+  inFlightName = clean;
+  const payload = JSON.stringify({ name: clean });
+  const isAppsScript = SHEET_WEBHOOK_URL.includes('script.google.com');
+  console.log('[SheetSync] Sending POST before fetch:', {
+    url: SHEET_WEBHOOK_URL,
+    source,
+    mode: isAppsScript ? 'no-cors' : 'cors',
+    payload,
   });
+
+  try {
+    if (isAppsScript) {
+      const res = await fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: payload,
+      });
+      lastSyncedName = clean;
+      console.log('[SheetSync] POST completed (opaque no-cors response):', {
+        name: clean,
+        type: res.type,
+        status: res.status,
+      });
+    } else {
+      const res = await fetch(SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      });
+      lastSyncedName = clean;
+      console.log('[SheetSync] POST completed:', { name: clean, status: res.status, ok: res.ok });
+    }
+  } catch (err) {
+    console.error('[SheetSync] POST failed:', err);
+    if (!isAppsScript) {
+      try {
+        console.log('[SheetSync] Retrying with no-cors fallback:', { url: SHEET_WEBHOOK_URL, payload });
+        const fallbackRes = await fetch(SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          redirect: 'follow',
+          body: payload,
+        });
+        lastSyncedName = clean;
+        console.log('[SheetSync] Fallback POST completed:', { name: clean, type: fallbackRes.type });
+      } catch (fallbackErr) {
+        console.error('[SheetSync] Fallback POST failed:', fallbackErr);
+      }
+    }
+  } finally {
+    if (inFlightName === clean) inFlightName = '';
+  }
 }
 
-function scheduleNameSync(name) {
+function scheduleNameSync(name, inputId = 'unknown') {
   clearTimeout(nameSyncTimer);
   const clean = cleanName(name);
-  if (!clean || clean.length < 2 || clean === lastSyncedName) return;
-  nameSyncTimer = setTimeout(() => syncNameToSheet(clean), 900);
+  if (!clean || clean === lastSyncedName || clean === inFlightName) return;
+  console.log('[SheetSync] Debounce scheduled (900ms):', { clean, inputId });
+  nameSyncTimer = setTimeout(() => syncNameToSheet(clean, `debounce:${inputId}`), 900);
 }
 
 function requireName(input) {
   S.name = cleanName(S.name);
   if (S.name) {
-    syncNameToSheet(S.name);
+    syncNameToSheet(S.name, 'requireName');
     return true;
   }
   const el = input || $('#name');
@@ -115,10 +164,9 @@ function syncName(v, from) {
 }
 $$('input[data-name]').forEach((i) => {
   i.value = S.name;
-  i.addEventListener('input', () => { i.classList.remove('bad'); syncName(i.value, i); scheduleNameSync(i.value); });
-  i.addEventListener('change', () => syncNameToSheet(i.value));
-  i.addEventListener('blur', () => syncNameToSheet(i.value));
-  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') syncNameToSheet(i.value); });
+  i.addEventListener('input', () => { i.classList.remove('bad'); syncName(i.value, i); scheduleNameSync(i.value, i.id); });
+  i.addEventListener('blur', () => syncNameToSheet(i.value, `blur:${i.id}`));
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') syncNameToSheet(i.value, `enter:${i.id}`); });
 });
 function paintAvatar() { $('#avatar-btn').innerHTML = avatarSVG(S.avatar); }
 paintAvatar();
@@ -154,8 +202,8 @@ document.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
 document.addEventListener('keydown', () => sfx.unlock(), { once: true });
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => {
   sfx.unlock(); sfx.click();
-  syncNameToSheet(S.name);
   const go = b.dataset.go;
+  syncNameToSheet(S.name, `nav:${go}`);
   if (go === 'home') { menuPens(); show('home'); }
   else if (go === 'setup') show('setup');
   else if (go === 'friend') openFriend('create');
