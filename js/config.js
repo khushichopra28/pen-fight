@@ -84,17 +84,36 @@ export const PENS = [
 export const penById = (id) => PENS.find((p) => p.id === id) || PENS[0];
 
 export const AVATARS = [
-  { role: 'boy', img: 'assets/avatars/boy.png', skin: '#f1c9a4', hair: '#1b1a1a', shirt: '#f4f4f4', tie: '#c7352b', bg: '#8ce3c3', style: 'short' },
-  { role: 'girl', img: 'assets/avatars/girl.png', skin: '#f4d2b3', hair: '#141216', shirt: '#f4f4f4', tie: '#c7352b', bg: '#7fd6e6', style: 'long' },
-  { role: 'boy', img: 'assets/avatars/boy.png', skin: '#d9a47b', hair: '#241812', shirt: '#f4f4f4', tie: '#c7352b', bg: '#ffd98a', style: 'short' },
-  { role: 'girl', img: 'assets/avatars/girl.png', skin: '#e8b995', hair: '#141216', shirt: '#f4f4f4', tie: '#c7352b', bg: '#f6b8d9', style: 'long' },
-  { role: 'boy', img: 'assets/avatars/boy.png', skin: '#b8805a', hair: '#0f0d0d', shirt: '#f4f4f4', tie: '#c7352b', bg: '#b8b5ff', style: 'short' },
-  { role: 'girl', img: 'assets/avatars/girl.png', skin: '#f1c9a4', hair: '#141216', shirt: '#f4f4f4', tie: '#c7352b', bg: '#ffb3a6', style: 'long' },
+  // Boys — varied hair (more/less), mustaches, goatees, beards, glasses
+  { role: 'boy', skin: '#f5cfa8', hair: '#231b18', eye: '#2b201b', shirt: '#f6f5f0', tie: '#c44936', bg: '#b8e0d2', hairStyle: 'messy', facial: 'none', expr: 'smirk', glasses: false, freckles: false },
+  { role: 'boy', skin: '#dca47d', hair: '#191615', eye: '#1d1816', shirt: '#eef2f7', tie: '#35589e', bg: '#f2d399', hairStyle: 'side', facial: 'stache', expr: 'smile', glasses: false, freckles: false },
+  { role: 'boy', skin: '#b57b56', hair: '#120f0e', eye: '#181412', shirt: '#f6f5f0', tie: '#c44936', bg: '#c5c1ed', hairStyle: 'curly', facial: 'beard', expr: 'chill', glasses: false, freckles: false },
+  { role: 'boy', skin: '#f2c7a2', hair: '#4a2e20', eye: '#3b2b22', shirt: '#f4f4ef', tie: '#2c6b4f', bg: '#a8d5e5', hairStyle: 'buzz', facial: 'none', expr: 'grin', glasses: true, freckles: true },
+  { role: 'boy', skin: '#cf966f', hair: '#1e1917', eye: '#1f1916', shirt: '#edf1f6', tie: '#c44936', bg: '#f3c1b5', hairStyle: 'crop', facial: 'goatee', expr: 'smirk', glasses: false, freckles: false },
+  { role: 'boy', skin: '#9b6847', hair: '#110e0d', eye: '#171311', shirt: '#f6f5f0', tie: '#d29d3c', bg: '#b3dcc2', hairStyle: 'messy', facial: 'stubble', expr: 'smile', glasses: true, freckles: false },
+  { role: 'boy', skin: '#eab993', hair: '#2e221d', eye: '#2b221e', shirt: '#f2f4f8', tie: '#35589e', bg: '#e8c7df', hairStyle: 'buzz', facial: 'beard', expr: 'smirk', glasses: false, freckles: false },
+  { role: 'boy', skin: '#f6d5b4', hair: '#3b2418', eye: '#2f241c', shirt: '#f6f5f0', tie: '#c44936', bg: '#d6e3a8', hairStyle: 'curly', facial: 'stache', expr: 'grin', glasses: false, freckles: true },
+
+  // Girls — varied hair (long waves, bob, ponytail, twin buns, short pixie), accessories
+  { role: 'girl', skin: '#f7d6b8', hair: '#1c181a', eye: '#262028', shirt: '#f6f5f0', tie: '#c44936', bg: '#f5c2d3', hairStyle: 'waves', facial: 'none', expr: 'smile', glasses: false, freckles: false },
+  { role: 'girl', skin: '#dfa780', hair: '#291b16', eye: '#2b1e19', shirt: '#f0f3f7', tie: '#35589e', bg: '#bce3ec', hairStyle: 'ponytail', facial: 'none', expr: 'grin', glasses: false, freckles: true },
+  { role: 'girl', skin: '#bd835d', hair: '#120f10', eye: '#1a1514', shirt: '#f6f5f0', tie: '#c44936', bg: '#f3d69c', hairStyle: 'bob', facial: 'none', expr: 'smirk', glasses: true, freckles: false },
+  { role: 'girl', skin: '#f4ceac', hair: '#4d2b1d', eye: '#3b281f', shirt: '#f5f4ef', tie: '#2c6b4f', bg: '#c9c3ee', hairStyle: 'buns', facial: 'none', expr: 'smile', glasses: false, freckles: false },
+  { role: 'girl', skin: '#d19870', hair: '#1a1515', eye: '#1f1918', shirt: '#eef2f6', tie: '#c44936', bg: '#b4e1c8', hairStyle: 'pixie', facial: 'none', expr: 'chill', glasses: false, freckles: false },
+  { role: 'girl', skin: '#a36e4b', hair: '#141010', eye: '#181413', shirt: '#f6f5f0', tie: '#d29d3c', bg: '#f5bfb4', hairStyle: 'waves', facial: 'none', expr: 'grin', glasses: true, freckles: false },
+  { role: 'girl', skin: '#efc29e', hair: '#261d24', eye: '#2c222a', shirt: '#f4f5f8', tie: '#35589e', bg: '#d4e2a8', hairStyle: 'bob', facial: 'none', expr: 'smile', glasses: false, freckles: true },
+  { role: 'girl', skin: '#f5d2b2', hair: '#191618', eye: '#242024', shirt: '#f6f5f0', tie: '#c44936', bg: '#e7c6e4', hairStyle: 'ponytail', facial: 'none', expr: 'smirk', glasses: true, freckles: false },
 ];
 
 export const CLASSMATES = [
-  { name: 'Arjun', avatar: 0 }, { name: 'Meera', avatar: 1 }, { name: 'Kabir', avatar: 2 },
-  { name: 'Zoya', avatar: 3 }, { name: 'Rohan', avatar: 4 }, { name: 'Ishaan', avatar: 0 },
+  { name: 'Arjun', role: 'boy' },
+  { name: 'Meera', role: 'girl' },
+  { name: 'Kabir', role: 'boy' },
+  { name: 'Zoya', role: 'girl' },
+  { name: 'Rohan', role: 'boy' },
+  { name: 'Ananya', role: 'girl' },
+  { name: 'Ishaan', role: 'boy' },
+  { name: 'Diya', role: 'girl' },
 ];
 
 // Quick chat lines (emote wheel) and what the computer says in different moments.

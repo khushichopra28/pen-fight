@@ -1,5 +1,5 @@
 // App controller: screens, input, sessions (vs computer / host / guest) and the frame loop.
-import { PENS, penById, LEVELS, MODES, DESKS, CLASSMATES, QUICK_CHAT, ROUND_REASON, SHEET_WEBHOOK_URL, pick, clamp } from './config.js';
+import { PENS, penById, LEVELS, MODES, DESKS, AVATARS, CLASSMATES, QUICK_CHAT, ROUND_REASON, SHEET_WEBHOOK_URL, pick, clamp } from './config.js';
 import { Scene3D } from './scene.js';
 import { Match } from './match.js';
 import { RemoteMatch } from './remote.js';
@@ -168,9 +168,25 @@ $$('input[data-name]').forEach((i) => {
   i.addEventListener('blur', () => syncNameToSheet(i.value, `blur:${i.id}`));
   i.addEventListener('keydown', (e) => { if (e.key === 'Enter') syncNameToSheet(i.value, `enter:${i.id}`); });
 });
+const normAvatar = (n) => ((n | 0) % AVATARS.length + AVATARS.length) % AVATARS.length;
+function randomAvatar(role = null) {
+  const pool = AVATARS.map((a, i) => (!role || a.role === role ? i : -1)).filter((i) => i >= 0);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function makeBotOpponent() {
+  const b = pick(CLASSMATES);
+  return { name: b.name, pen: pick(PENS).id, avatar: randomAvatar(b.role), bot: true };
+}
 function paintAvatar() { $('#avatar-btn').innerHTML = avatarSVG(S.avatar); }
+S.avatar = normAvatar(S.avatar);
 paintAvatar();
-$('#avatar-btn').addEventListener('click', () => { S.avatar = (S.avatar + 1) % 6; store.set('avatar', S.avatar); paintAvatar(); sfx.unlock(); sfx.click(); });
+$('#avatar-btn').addEventListener('click', () => {
+  let next = S.avatar;
+  while (next === S.avatar && AVATARS.length > 1) next = randomAvatar();
+  S.avatar = next;
+  store.set('avatar', S.avatar);
+  paintAvatar(); sfx.unlock(); sfx.click();
+});
 
 // ---------- option builders ----------
 function buildOptions() {
@@ -284,8 +300,7 @@ function openVsCard(players, meIdx, mode, desk, bestOf, levelLabel, online = fal
 }
 
 function openBotVs() {
-  const bot = pick(CLASSMATES);
-  S.pendingBot = { name: bot.name, pen: pick(PENS).id, avatar: bot.avatar, bot: true };
+  S.pendingBot = makeBotOpponent();
   const players = [{ name: S.name, pen: S.pen, avatar: S.avatar }, S.pendingBot];
   openVsCard(players, 0, S.mode, S.desk, S.bestOf, LEVELS[S.level].label, false);
 }
@@ -301,7 +316,7 @@ $('#vs-fight').addEventListener('click', () => {
 });
 
 function startBotMatch(botInfo = null) {
-  const bot = botInfo || (() => { const b = pick(CLASSMATES); return { name: b.name, pen: pick(PENS).id, avatar: b.avatar, bot: true }; })();
+  const bot = botInfo || makeBotOpponent();
   const players = [
     { name: S.name, pen: S.pen, avatar: S.avatar },
     bot,
@@ -426,7 +441,7 @@ function hostOnMessage(msg) {
   const s = S.session; if (!s || !msg) return;
   switch (msg.t) {
     case 'hello':
-      s.peer = { name: cleanName(msg.name) || 'Friend', avatar: (msg.avatar | 0) % 6 };
+      s.peer = { name: cleanName(msg.name) || 'Friend', avatar: normAvatar(msg.avatar) };
       s.room.send({ t: 'hello', name: S.name, avatar: S.avatar, mode: S.mode, desk: S.desk, bestOf: S.bestOf });
       toast(`${s.peer.name} joined`); sfx.chat();
       openPick('host');
@@ -466,7 +481,7 @@ function guestOnMessage(msg) {
   const s = S.session; if (!s || !msg) return;
   switch (msg.t) {
     case 'hello':
-      s.peer = { name: cleanName(msg.name) || 'Friend', avatar: (msg.avatar | 0) % 6 };
+      s.peer = { name: cleanName(msg.name) || 'Friend', avatar: normAvatar(msg.avatar) };
       S.mode = MODES[msg.mode] ? msg.mode : 'classic';
       S.desk = DESKS[msg.desk] ? msg.desk : 'bench';
       S.bestOf = [1, 3, 5].includes(msg.bestOf) ? msg.bestOf : 3;
